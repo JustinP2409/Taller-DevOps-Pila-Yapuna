@@ -3,7 +3,8 @@ package taller.notas;
 /**
  * Reglas de negocio del sistema de notas.
  *
- * Promedio >= 7.0            -> APROBADO
+ * Promedio >= 9.0            -> EXCELENTE
+ * Promedio >= 7.0 y < 9.0    -> APROBADO
  * Promedio >= 5.0 y < 7.0    -> SUPLETORIO
  * Promedio < 5.0             -> REPROBADO
  */
@@ -11,6 +12,7 @@ public class CalculadoraNotas {
 
     public static final double NOTA_MINIMA = 0.0;
     public static final double NOTA_MAXIMA = 10.0;
+    public static final double NOTA_EXCELENTE = 9.0;
     public static final double NOTA_APROBACION = 7.0;
     public static final double NOTA_SUPLETORIO = 5.0;
 
@@ -22,10 +24,13 @@ public class CalculadoraNotas {
         return Math.round(promedio * 100.0) / 100.0;
     }
 
-    /** Devuelve APROBADO, SUPLETORIO o REPROBADO según el promedio. */
+    /** Devuelve EXCELENTE, APROBADO, SUPLETORIO o REPROBADO. */
     public String determinarEstado(Estudiante e) {
         double promedio = calcularPromedio(e);
-        if (promedio >= NOTA_APROBACION) {
+
+        if (promedio >= NOTA_EXCELENTE) {
+            return "EXCELENTE";
+        } else if (promedio >= NOTA_APROBACION) {
             return "APROBADO";
         } else if (promedio >= NOTA_SUPLETORIO) {
             return "SUPLETORIO";
