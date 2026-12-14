@@ -1,49 +1,65 @@
 
 package taller.notas;
 
-/**
- * Reglas de negocio del sistema de notas.
- *
- * Promedio >= 9.0            -> EXCELENTE
- * Promedio >= 7.0 y < 9.0    -> APROBADO
- * Promedio >= 5.0 y < 7.0    -> SUPLETORIO
- * Promedio < 5.0             -> REPROBADO
- */
-public class CalculadoraNotas {
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 
-    public static final double NOTA_MINIMA = 0.0;
-    public static final double NOTA_MAXIMA = 10.0;
-    public static final double NOTA_EXCELENTE = 9.0;
-    public static final double NOTA_APROBACION = 7.0;
-    public static final double NOTA_SUPLETORIO = 5.0;
+import org.junit.Test;
 
-    /** Calcula el promedio simple de las dos notas, redondeado a 2 decimales. */
-    public double calcularPromedio(Estudiante e) {
-        validarNota(e.getNota1());
-        validarNota(e.getNota2());
-        double promedio = (e.getNota1() + e.getNota2()) / 2;
-        return Math.round(promedio * 100.0) / 100.0;
+public class CalculadoraNotasTest {
+
+    private final CalculadoraNotas calculadora = new CalculadoraNotas();
+
+    @Test
+    public void elPromedioEsLaMediaDeLasDosNotas() {
+        Estudiante e = new Estudiante("Prueba", 8.0, 6.0);
+        assertEquals(7.0, calculadora.calcularPromedio(e), 0.001);
     }
 
-    /** Devuelve EXCELENTE, APROBADO, SUPLETORIO o REPROBADO. */
-    public String determinarEstado(Estudiante e) {
-        double promedio = calcularPromedio(e);
-
-        if (promedio >= NOTA_EXCELENTE) {
-            return "EXCELENTE";
-        } else if (promedio >= NOTA_APROBACION) {
-            return "APROBADO";
-        } else if (promedio >= NOTA_SUPLETORIO) {
-            return "SUPLETORIO";
-        } else {
-            return "REPROBADO";
-        }
+    @Test
+    public void conPromedioSieteApruebaJusto() {
+        Estudiante e = new Estudiante("Prueba", 7.0, 7.0);
+        assertEquals("APROBADO", calculadora.determinarEstado(e));
     }
 
-    private void validarNota(double nota) {
-        if (nota < NOTA_MINIMA || nota > NOTA_MAXIMA) {
-            throw new IllegalArgumentException(
-                    "Nota fuera de rango (" + nota + "). Debe estar entre 0 y 10.");
-        }
+    @Test
+    public void conPromedioSeisVaASupletorio() {
+        Estudiante e = new Estudiante("Prueba", 6.0, 6.0);
+        assertEquals("SUPLETORIO", calculadora.determinarEstado(e));
+    }
+
+    @Test
+    public void conPromedioCincoVaASupletorioJusto() {
+        Estudiante e = new Estudiante("Prueba", 5.0, 5.0);
+        assertEquals("SUPLETORIO", calculadora.determinarEstado(e));
+    }
+
+    @Test
+    public void conPromedioMenorACincoReprueba() {
+        Estudiante e = new Estudiante("Prueba", 4.0, 5.0);
+        assertEquals("REPROBADO", calculadora.determinarEstado(e));
+    }
+
+    @Test
+    public void unaNotaMayorADiezNoSeAcepta() {
+        Estudiante e = new Estudiante("Prueba", 11.0, 8.0);
+        assertThrows(IllegalArgumentException.class,
+                () -> calculadora.calcularPromedio(e));
+    }
+
+    @Test
+    public void unaNotaNegativaNoSeAcepta() {
+        Estudiante e = new Estudiante("Prueba", -1.0, 8.0);
+        assertThrows(IllegalArgumentException.class,
+                () -> calculadora.calcularPromedio(e));
+    }
+
+    @Test
+    public void conPromedioNueveOMasEsExcelente() {
+        Estudiante e1 = new Estudiante("Prueba 9.0", 9.0, 9.0);
+        Estudiante e2 = new Estudiante("Prueba 9.5", 9.5, 9.5);
+
+        assertEquals("EXCELENTE", calculadora.determinarEstado(e1));
+        assertEquals("EXCELENTE", calculadora.determinarEstado(e2));
     }
 }
